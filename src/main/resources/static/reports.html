@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMetrics - Carbon Reports</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f5;
+            color: #26352c;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            background: #176b45;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #176b45;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card, .section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .card h3 {
+            color: #65756b;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            color: #176b45;
+            font-size: 27px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            margin-bottom: 18px;
+            color: #176b45;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .field {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd8d0;
+            border-radius: 7px;
+        }
+
+        button {
+            background: #176b45;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #105235;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5ebe7;
+        }
+
+        th {
+            background: #edf5ef;
+            color: #176b45;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #718078;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a class="back" href="dashboard.html">← Back to Dashboard</a>
+
+    <header>
+        <h1>EcoMetrics - Carbon Reports</h1>
+        <p>Company Sustainability Report Center</p>
+    </header>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Reports</h3>
+            <h2 id="totalReports">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Reported Emissions</h3>
+            <h2 id="totalEmissions">0 kg</h2>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Generate Monthly Report</h2>
+
+        <div class="form-row">
+            <div class="field">
+                <label for="month">Select Month</label>
+                <select id="month">
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12" selected>December</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="monthlyYear">Year</label>
+                <input type="number" id="monthlyYear" value="2026">
+            </div>
+
+            <button onclick="generateMonthlyReport()">
+                Generate Monthly Report
+            </button>
+        </div>
+
+        <p class="message" id="monthlyMessage"></p>
+    </div>
+
+    <div class="section">
+        <h2>Generate Yearly Report</h2>
+
+        <div class="form-row">
+            <div class="field">
+                <label for="yearlyYear">Select Year</label>
+                <input type="number" id="yearlyYear" value="2026">
+            </div>
+
+            <button onclick="generateYearlyReport()">
+                Generate Yearly Report
+            </button>
+        </div>
+
+        <p class="message" id="yearlyMessage"></p>
+    </div>
+
+    <div class="section">
+        <h2>Generated Reports</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Report ID</th>
+                        <th>Month</th>
+                        <th>Year</th>
+                        <th>Total Emissions (kg CO₂e)</th>
+                        <th>Generated At</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reportsTable">
+                    <tr>
+                        <td colspan="5" class="empty">Loading reports...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    async function generateMonthlyReport() {
+        const month = document.getElementById("month").value;
+        const year = document.getElementById("monthlyYear").value;
+        const message = document.getElementById("monthlyMessage");
+
+        if (!year || year < 2000 || year > 2100) {
+            message.textContent = "Please enter a valid year.";
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/api/reports/monthly?month=${month}&year=${year}`,
+                { method: "POST", credentials: "same-origin" }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || JSON.stringify(data));
+            }
+
+            message.textContent =
+                "Monthly report generated successfully! Total Emissions: " +
+                data.totalEmissions + " kg CO₂e";
+
+            message.style.color = "green";
+            loadReports();
+
+        } catch (error) {
+            message.textContent = "Error: " + error.message;
+            message.style.color = "red";
+        }
+    }
+
+    async function generateYearlyReport() {
+        const year = document.getElementById("yearlyYear").value;
+        const message = document.getElementById("yearlyMessage");
+
+        if (!year || year < 2000 || year > 2100) {
+            message.textContent = "Please enter a valid year.";
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/api/reports/yearly?year=${year}`,
+                { method: "POST", credentials: "same-origin" }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || JSON.stringify(data));
+            }
+
+            message.textContent =
+                "Yearly report generated successfully! Total Emissions: " +
+                data.totalEmissions + " kg CO₂e";
+
+            message.style.color = "green";
+            loadReports();
+
+        } catch (error) {
+            message.textContent = "Error: " + error.message;
+            message.style.color = "red";
+        }
+    }
+
+    async function loadReports() {
+        const table = document.getElementById("reportsTable");
+
+        try {
+            const response = await fetch("/api/reports", {
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load reports. Please login again.");
+            }
+
+            const reports = await response.json();
+
+            document.getElementById("totalReports").textContent =
+                reports.length;
+
+            const total = reports.reduce(
+                (sum, report) => sum + Number(report.totalEmissions || 0), 0
+            );
+
+            document.getElementById("totalEmissions").textContent =
+                total.toFixed(2) + " kg";
+
+            if (reports.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="5" class="empty">No reports generated yet.</td></tr>';
+                return;
+            }
+
+            table.innerHTML = reports.map(report => {
+                const monthName = report.reportMonth === "Yearly"
+                    ? "Yearly"
+                    : new Date(2000, Number(report.reportMonth) - 1)
+                        .toLocaleString("en", { month: "long" });
+
+                return `
+                    <tr>
+                        <td>${report.reportId}</td>
+                        <td>${monthName}</td>
+                        <td>${report.reportYear}</td>
+                        <td>${Number(report.totalEmissions).toFixed(2)}</td>
+                        <td>${new Date(report.generatedAt).toLocaleString()}</td>
+                    </tr>
+                `;
+            }).join("");
+
+        } catch (error) {
+            table.innerHTML =
+                '<tr><td colspan="5" class="empty">' +
+                error.message + '</td></tr>';
+        }
+    }
+
+    loadReports();
+</script>
+
+</body>
+</html>

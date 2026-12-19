@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EcoMetrics - Dashboard</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .activity-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .activity-table th,
+        .activity-table td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5e9e6;
+        }
+
+        .activity-table th {
+            background: #eaf4ee;
+            color: #245b42;
+        }
+
+        .activity-table tr:hover {
+            background: #f7fbf8;
+        }
+
+        .no-records {
+            padding: 20px;
+            color: #64746b;
+        }
+
+        #activityMessage {
+            margin-top: 15px;
+        }
+
+        .chart-container {
+            width: 100%;
+            max-width: 650px;
+            margin: 25px auto;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 12px;
+        }
+
+        .chart-container h3 {
+            margin-bottom: 20px;
+            color: #245b42;
+        }
+
+        .chart-container canvas {
+            max-height: 350px;
+        }
+
+        /* Recommendation Cards */
+
+        .recommendation-card {
+            background: #f7fbf8;
+            border-left: 5px solid #198754;
+            padding: 18px;
+            margin-top: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 7px rgba(0,0,0,0.05);
+        }
+
+        .recommendation-card h4 {
+            color: #245b42;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-card p {
+            color: #45564c;
+            line-height: 1.6;
+        }
+
+        .impact-label {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .impact-high {
+            background: #fce8e6;
+            color: #c0392b;
+        }
+
+        .impact-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .impact-low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .recommendation-message {
+            color: #64746b;
+            padding: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+
+    <div class="sidebar">
+
+        <div class="logo">🌿 EcoMetrics</div>
+
+        <p class="sidebar-subtitle">
+            Company Sustainability Platform
+        </p>
+
+        <a href="dashboard.html" class="active">🏠 Dashboard</a>
+        <a href="/activity/add-activity.html">➕ Add Activity</a>
+        <a href="reports.html">📊 Carbon Reports</a>
+
+        <br>
+
+        <button class="btn" onclick="logout()">Logout</button>
+
+    </div>
+
+
+    <!-- Main Content -->
+
+    <div class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h2>Company Dashboard</h2>
+
+                <p class="welcome" id="welcomeMessage">
+                    Welcome!
+                </p>
+            </div>
+
+            <p>👤 Company Admin</p>
+
+        </div>
+
+        <!-- Add Activity Button -->
+        <div style="margin: 20px 0;">
+            <a href="/activity/add-activity.html"
+               class="btn"
+               style="display:inline-block;text-decoration:none;">
+                + Add Activity
+            </a>
+        </div>
+
+        <!-- Statistics -->
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Carbon Footprint</h3>
+                <h1 id="totalEmission">Loading...</h1>
+                <p>CO₂e Emissions</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Activity Records</h3>
+                <h1 id="totalActivities">0</h1>
+                <p>Total Activities</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Emission Categories</h3>
+                <h1 id="totalCategories">0</h1>
+                <p>Categories Recorded</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Recommendations</h3>
+                <h1 id="totalRecommendations">0</h1>
+                <p>Sustainability Tips</p>
+            </div>
+
+        </div>
+
+
+        <!-- Emission Analysis -->
+
+        <div class="dashboard-section" id="emissions">
+
+            <h3>📊 Emission Analysis</h3>
+
+            <p>
+                Your company's total carbon emission is:
+            </p>
+
+            <h2 id="emissionAnalysisValue">Calculating...</h2>
+
+
+            <!-- Bar Chart -->
+
+            <div class="chart-container">
+
+                <h3>Category-wise Carbon Emission</h3>
+
+                <canvas id="emissionBarChart"></canvas>
+
+            </div>
+
+
+            <!-- Pie Chart -->
+
+            <div class="chart-container">
+
+                <h3>Carbon Emission Distribution</h3>
+
+                <canvas id="emissionPieChart"></canvas>
+
+            </div>
+
+            <p id="chartMessage"></p>
+
+        </div>
+
+
+        <!-- Activity Records -->
+
+        <div class="dashboard-section" id="activities">
+
+            <h3>📝 Activity Records</h3>
+
+            <p>
+                View your company's saved activity records.
+            </p>
+
+            <p id="activityMessage"></p>
+
+            <div class="activity-table-wrapper">
+
+                <table class="activity-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th>Department</th>
+                            <th>Month</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="activityTableBody">
+
+                        <tr>
+                            <td colspan="6" class="no-records">
+                                Loading activity records...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- Recommendations -->
+
+        <div class="dashboard-section" id="recommendations">
+
+            <h3>💡 Sustainability Recommendations</h3>
+
+            <p>
+                Recommendations to reduce your company's carbon footprint.
+            </p>
+
+            <div id="recommendationList">
+
+                <p class="recommendation-message">
+                    Loading recommendations...
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Company Profile -->
+
+        <div class="dashboard-section" id="profile">
+
+            <h3>🏢 Company Profile</h3>
+
+            <p id="companyInfo">
+                Company information will appear here.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- JavaScript -->
+
+    <script>
+
+        // Display Logged-in User Details
+
+        const name = sessionStorage.getItem("fullName");
+        const companyId = sessionStorage.getItem("companyId");
+
+        if (name) {
+            document.getElementById("welcomeMessage").textContent =
+                "Welcome, " + name + "!";
+        }
+
+        if (companyId) {
+            document.getElementById("companyInfo").textContent =
+                "Company ID: " + companyId;
+        }
+
+
+        // Chart References
+
+        let barChart = null;
+        let pieChart = null;
+
+
+        // Load Total Carbon Emission
+
+        async function loadCarbonEmission() {
+
+            const totalEmission =
+                document.getElementById("totalEmission");
+
+            const analysisValue =
+                document.getElementById("emissionAnalysisValue");
+
+            try {
+
+                const response = await fetch("/api/carbon/total", {
+                    method: "GET",
+                    credentials: "same-origin"
+                });
+
+                if (response.status === 401) {
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Carbon calculation failed");
+                }
+
+                const result = await response.json();
+
+                const emission =
+                    Number(result.totalEmission).toFixed(2);
+
+                totalEmission.textContent = emission + " kg";
+
+                analysisValue.textContent =
+                    emission + " kg CO₂e";
+
+            } catch (error) {
+
+                console.error(error);
+
+                totalEmission.textContent = "Unavailable";
+
+                analysisValue.textContent =
+                    "Unable to calculate emissions.";
+
+            }
+        }
+
+
+        // Load Category-wise Emission and Charts
+
+        async function loadCategoryEmission() {
+
+            const chartMessage =
+                document.getElementById("chartMessage");
+
+            try {
+
+                const response = await fetch(
+                    "/api/carbon/categories",
+                    {
+                        method: "GET",
+                        credentials: "same-origin"
+                    }
+                );
+
+                if (response.status === 401) {
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to load category emissions");
+                }
+
+                const categoryData = await response.json();
+
+                const categories = Object.keys(categoryData);
+
+                const emissions = Object.values(categoryData)
+                    .map(value => Number(value));
+
+                if (categories.length === 0) {
+
+                    chartMessage.textContent =
+                        "No emission data available yet.";
+
+                    document.getElementById("totalCategories")
+                        .textContent = "0";
+
+                    return;
+                }
+
+                document.getElementById("totalCategories")
+                    .textContent = categories.length;
+
+                chartMessage.textContent = "";
+
+                // Destroy Old Charts Before Updating
+
+                if (barChart) {
+                    barChart.destroy();
+                }
+
+                if (pieChart) {
+                    pieChart.destroy();
+                }
+
+
+                // Bar Chart
+
+                const barContext =
+                    document.getElementById("emissionBarChart")
+                        .getContext("2d");
+
+                barChart = new Chart(barContext, {
+
+                    type: "bar",
+
+                    data: {
+
+                        labels: categories,
+
+                        datasets: [{
+
+                            label: "Carbon Emission (kg CO₂e)",
+
+                            data: emissions,
+
+                            backgroundColor: [
+                                "#198754",
+                                "#36a2eb",
+                                "#ffcd56",
+                                "#ff6384",
+                                "#9966ff",
+                                "#4bc0c0",
+                                "#ff9f40",
+                                "#8bc34a",
+                                "#607d8b"
+                            ],
+
+                            borderWidth: 1,
+
+                            borderRadius: 7
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: true,
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.parsed.y.toFixed(2)
+                                            + " kg CO₂e";
+                                    }
+                                }
+                            }
+
+                        },
+
+                        scales: {
+
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: "Emission (kg CO₂e)"
+                                }
+                            }
+
+                        }
+
+                    }
+
+                });
+
+
+                // Pie Chart
+
+                const pieContext =
+                    document.getElementById("emissionPieChart")
+                        .getContext("2d");
+
+                pieChart = new Chart(pieContext, {
+
+                    type: "pie",
+
+                    data: {
+
+                        labels: categories,
+
+                        datasets: [{
+
+                            data: emissions,
+
+                            backgroundColor: [
+                                "#198754",
+                                "#36a2eb",
+                                "#ffcd56",
+                                "#ff6384",
+                                "#9966ff",
+                                "#4bc0c0",
+                                "#ff9f40",
+                                "#8bc34a",
+                                "#607d8b"
+                            ],
+
+                            borderWidth: 2,
+                            borderColor: "#ffffff"
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        plugins: {
+
+                            legend: {
+                                position: "bottom"
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ": "
+                                            + context.parsed.toFixed(2)
+                                            + " kg CO₂e";
+                                    }
+                                }
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                chartMessage.textContent =
+                    "Unable to load emission charts.";
+
+            }
+
+        }
+
+
+        // Load Activity Records
+
+        async function loadActivities() {
+
+            const tableBody =
+                document.getElementById("activityTableBody");
+
+            const message =
+                document.getElementById("activityMessage");
+
+            try {
+
+                const response = await fetch("/api/activities", {
+                    method: "GET",
+                    credentials: "same-origin"
+                });
+
+                if (response.status === 401) {
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to load activities");
+                }
+
+                const activities = await response.json();
+
+                tableBody.innerHTML = "";
+
+                document.getElementById("totalActivities")
+                    .textContent = activities.length;
+
+                if (activities.length === 0) {
+
+                    document.getElementById("totalCategories")
+                        .textContent = "0";
+
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="no-records">
+                                No activity records found.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+
+                // Display Activity Records
+
+                activities.forEach(activity => {
+
+                    const row = document.createElement("tr");
+
+                    const monthNames = [
+                        "January", "February", "March",
+                        "April", "May", "June",
+                        "July", "August", "September",
+                        "October", "November", "December"
+                    ];
+
+                    const monthNumber =
+                        parseInt(activity.activityMonth);
+
+                    const monthName =
+                        monthNames[monthNumber - 1] || "-";
+
+                    const values = [
+
+                        activity.activityId,
+                        activity.category,
+                        activity.quantity,
+                        activity.unit,
+                        activity.department || "-",
+                        monthName + " " + (activity.activityYear || "")
+
+                    ];
+
+                    values.forEach(value => {
+
+                        const cell = document.createElement("td");
+
+                        cell.textContent = value ?? "-";
+
+                        row.appendChild(cell);
+
+                    });
+
+                    tableBody.appendChild(row);
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                message.textContent =
+                    "Unable to load activity records. Please try again.";
+
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="no-records">
+                            Failed to load records.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+        }
+
+
+        // Load Sustainability Recommendations
+
+        async function loadRecommendations() {
+
+            const recommendationList =
+                document.getElementById("recommendationList");
+
+            const recommendationCount =
+                document.getElementById("totalRecommendations");
+
+            try {
+
+                const response = await fetch(
+                    "/api/recommendations",
+                    {
+                        method: "GET",
+                        credentials: "same-origin"
+                    }
+                );
+
+                if (response.status === 401) {
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to load recommendations");
+                }
+
+                const recommendations = await response.json();
+
+                recommendationCount.textContent =
+                    recommendations.length;
+
+                recommendationList.innerHTML = "";
+
+                if (recommendations.length === 0) {
+
+                    recommendationList.textContent =
+                        "No recommendations available yet.";
+
+                    recommendationList.className =
+                        "recommendation-message";
+
+                    return;
+                }
+
+                recommendations.forEach((recommendation, index) => {
+
+                    const card = document.createElement("div");
+                    card.className = "recommendation-card";
+
+                    const heading = document.createElement("h4");
+
+                    heading.textContent =
+                        (index + 1) + ". " + recommendation.category;
+
+                    const description = document.createElement("p");
+
+                    description.textContent =
+                        recommendation.recommendationText;
+
+                    const impact = document.createElement("span");
+
+                    const impactLevel =
+                        recommendation.impactLevel || "Medium";
+
+                    impact.textContent =
+                        impactLevel + " Impact";
+
+                    impact.className = "impact-label";
+
+                    if (impactLevel.toLowerCase() === "high") {
+                        impact.classList.add("impact-high");
+                    } else if (impactLevel.toLowerCase() === "low") {
+                        impact.classList.add("impact-low");
+                    } else {
+                        impact.classList.add("impact-medium");
+                    }
+
+                    card.appendChild(heading);
+                    card.appendChild(description);
+                    card.appendChild(impact);
+
+                    recommendationList.appendChild(card);
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                recommendationCount.textContent = "0";
+
+                recommendationList.textContent =
+                    "Unable to load recommendations. Please try again.";
+
+                recommendationList.className =
+                    "recommendation-message";
+
+            }
+
+        }
+
+
+        // Logout
+
+        async function logout() {
+
+            try {
+
+                await fetch("/api/auth/logout", {
+                    method: "POST",
+                    credentials: "same-origin"
+                });
+
+            } catch (error) {
+
+                console.error("Logout error:", error);
+
+            }
+
+            sessionStorage.clear();
+
+            window.location.href = "/login.html";
+
+        }
+
+
+        // Load All Dashboard Data
+
+        loadActivities();
+
+        loadCarbonEmission();
+
+        loadCategoryEmission();
+
+        loadRecommendations();
+
+    </script>
+
+</body>
+</html>

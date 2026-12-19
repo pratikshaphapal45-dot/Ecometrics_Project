@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EcoMetrics - Add Activity</title>
+
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <style>
+        body {
+            background: #f4f8f5;
+        }
+
+        .form-container {
+            max-width: 700px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #263c31;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 20px;
+            color: #187a56;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #vehicleGroup,
+        #fuelGroup,
+        #passengerGroup,
+        #gasGroup {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main-content" style="margin-left:0;">
+
+    <a href="../dashboard.html" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <div class="form-container">
+
+        <h2>Add Activity Record</h2>
+
+        <p style="margin:10px 0 25px;color:#64746b;">
+            Enter your company's activity details.
+        </p>
+
+        <form id="activityForm">
+
+            <!-- Activity Category -->
+            <div class="form-group">
+                <label for="category">Activity Category</label>
+                <select id="category" required>
+                    <option value="">Loading Categories...</option>
+                </select>
+            </div>
+
+            <!-- Vehicle Type -->
+            <div class="form-group" id="vehicleGroup">
+                <label for="vehicleType">Vehicle Type</label>
+                <select id="vehicleType">
+                    <option value="">Select Vehicle</option>
+                </select>
+            </div>
+
+            <!-- Fuel Type -->
+            <div class="form-group" id="fuelGroup">
+                <label for="fuelType">Fuel Type</label>
+                <select id="fuelType">
+                    <option value="">Select Fuel Type</option>
+                    <option value="Petrol">Petrol</option>
+                    <option value="Diesel">Diesel</option>
+                    <option value="CNG">CNG</option>
+                    <option value="Electric">Electric</option>
+                </select>
+            </div>
+
+            <!-- Passenger Count -->
+            <div class="form-group" id="passengerGroup">
+                <label for="passengerCount">Passenger Count</label>
+                <input
+                    type="number"
+                    id="passengerCount"
+                    placeholder="Enter number of passengers"
+                    min="1"
+                    step="1"
+                >
+            </div>
+
+            <!-- Medical Gas Type -->
+            <div class="form-group" id="gasGroup">
+                <label for="gasType">Medical Gas Type</label>
+                <select id="gasType">
+                    <option value="">Select Gas Type</option>
+                    <option value="Oxygen">Oxygen</option>
+                    <option value="Nitrous Oxide">Nitrous Oxide</option>
+                    <option value="Medical Air">Medical Air</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <!-- Quantity -->
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input
+                    type="number"
+                    id="quantity"
+                    placeholder="Enter quantity"
+                    min="0.01"
+                    step="any"
+                    required
+                >
+            </div>
+
+            <!-- Unit -->
+            <div class="form-group">
+                <label for="unit">Unit</label>
+                <select id="unit" required>
+                    <option value="">Select Unit</option>
+                    <option value="km">Kilometres (km)</option>
+                    <option value="kWh">Kilowatt-hour (kWh)</option>
+                    <option value="litres">Litres</option>
+                    <option value="kg">Kilograms (kg)</option>
+                    <option value="tonnes">Tonnes</option>
+                    <option value="units">Units</option>
+                </select>
+            </div>
+
+            <!-- Department -->
+            <div class="form-group">
+                <label for="department">Department</label>
+                <input
+                    type="text"
+                    id="department"
+                    placeholder="e.g. Transport Department"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <!-- Activity Month -->
+            <div class="form-group">
+                <label for="month">Activity Month</label>
+                <input type="month" id="month" required>
+            </div>
+
+            <!-- Save Button -->
+            <button type="submit" class="btn" id="saveButton">
+                Save Activity
+            </button>
+
+            <p id="message" role="status"></p>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="activity.js?v=5"></script>
+
+</body>
+</html>

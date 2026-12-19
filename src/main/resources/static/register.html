@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMetrics - Company Registration</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="register-card">
+
+            <h1>EcoMetrics</h1>
+            <p class="subtitle">Company Sustainability Platform</p>
+
+            <h2>Company Registration</h2>
+
+            <form id="registerForm">
+
+                <h3>Company Details</h3>
+
+                <label>Company Name</label>
+                <input type="text" id="companyName"
+                       placeholder="Enter company name" required>
+
+                <label>Industry Type</label>
+                <select id="industryType" required>
+                    <option value="">Select Industry</option>
+                    <option value="IT">IT / Software Company</option>
+                    <option value="Manufacturing">Manufacturing Company</option>
+                    <option value="Healthcare">Hospital / Healthcare</option>
+                    <option value="Hospitality">Hotel & Hospitality</option>
+                </select>
+
+                <label>Company Email</label>
+                <input type="email" id="email"
+                       placeholder="Enter company email" required>
+
+                <hr>
+
+                <h3>Admin Details</h3>
+
+                <label>Admin Full Name</label>
+                <input type="text" id="adminName"
+                       placeholder="Enter admin full name" required>
+
+                <label>Admin Email</label>
+                <input type="email" id="adminEmail"
+                       placeholder="Enter admin email" required>
+
+                <label>Admin Password</label>
+                <input type="password" id="adminPassword"
+                       placeholder="Create password" required>
+
+                <label>Confirm Password</label>
+                <input type="password" id="confirmPassword"
+                       placeholder="Confirm password" required>
+
+                <button type="submit">Register Company</button>
+
+                <p id="message"></p>
+
+            </form>
+
+        </div>
+    </div>
+
+    <script src="js/register.js"></script>
+
+</body>
+</html>
